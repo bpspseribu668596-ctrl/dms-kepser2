@@ -1,0 +1,50 @@
+{
+  "src/components/dashboard/RoleDashboardPrimitives.tsx": {
+    "hex": 1,
+    "orange": 0
+  },
+  "src/components/dokumen/AttachmentEditor.tsx": {
+    "hex": 2,
+    "orange": 0
+  },
+  "src/components/dokumen/AttachmentViewer.tsx": {
+    "hex": 2,
+    "orange": 0
+  },
+  "src/components/dokumen/FileUploadButton.tsx": {
+    "hex": 2,
+    "orange": 0
+  },
+  "src/components/dokumen/form/StepUploadLampiran.tsx": {
+    "hex": 2,
+    "orange": 0
+  },
+  "src/components/dokumen/KelengkapanChecklist.tsx": {
+    "hex": 1,
+    "orange": 0
+  },
+  "src/components/dokumen/ReviewSummary.tsx": {
+    "hex": 1,
+    "orange": 0
+  },
+  "src/components/kinerja/bagian-laporan.tsx": {
+    "hex": 2,
+    "orange": 0
+  },
+  "src/components/ui/checkbox.tsx": {
+    "hex": 2,
+    "orange": 0
+  },
+  "src/components/ui/date-picker.tsx": {
+    "hex": 1,
+    "orange": 0
+  },
+  "src/routes/admin.master-data.kelengkapan.tsx": {
+    "hex": 1,
+    "orange": 0
+  },
+  "src/routes/kasubag/penambahan-arsip.tsx": {
+    "hex": 2,
+    "orange": 0
+  }
+}

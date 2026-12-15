@@ -1,0 +1,35 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+.env
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+__unconfig*
+todos.json
+
+# Local migration storage
+storage/*
+!storage/.gitkeep
+!storage/temp/
+!storage/temp/.gitkeep
+!storage/documents/
+!storage/documents/.gitkeep
+
+# Local env variants
+.env.migration
+.env.postgres
+
+# Laporan coverage Vitest
+coverage/
+coverage-ast/
+
+# Lokal saja (repo pengembangan)
+graphify-out/
+ngrok/*.yml
+playwright-report/
+test-results/
