@@ -23,6 +23,7 @@ storage/*
 # Local env variants
 .env.migration
 .env.postgres
+.env.docker
 
 # Laporan coverage Vitest
 coverage/

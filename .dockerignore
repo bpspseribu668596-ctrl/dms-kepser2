@@ -1,0 +1,16 @@
+node_modules
+.output
+.nitro
+.tanstack
+.vinxi
+storage
+coverage
+coverage-ast
+playwright-report
+test-results
+graphify-out
+.env
+.env.migration
+.env.docker
+.env.postgres
+ngrok/*.yml

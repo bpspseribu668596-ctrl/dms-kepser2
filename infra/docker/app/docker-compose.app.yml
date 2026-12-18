@@ -1,0 +1,34 @@
+name: dms-kepser-app
+
+services:
+  app:
+    build:
+      context: ../../../          # root proyek
+      dockerfile: infra/docker/app/Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL}
+        DMS_FILE_TOKEN_SECRET: ${DMS_FILE_TOKEN_SECRET}
+        APP_URL: ${APP_URL}
+    container_name: kepser-app
+    restart: unless-stopped
+    env_file:
+      - ../../../.env.docker
+    ports:
+      - "3103:3103"
+    volumes:
+      - dms_storage:/data/storage
+      - dms_logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # akses PostgreSQL di host Windows
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3103/api/auth/login --post-data '{\"identifier\":\"hc\",\"password\":\"hc\"}' --header='Content-Type: application/json' --header='Origin: http://localhost:3103' > /dev/null 2>&1; [ $? -ne 7 ]"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  dms_storage:
+    name: dms_kepser_storage
+  dms_logs:
+    name: dms_kepser_logs

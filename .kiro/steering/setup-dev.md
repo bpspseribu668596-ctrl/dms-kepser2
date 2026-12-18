@@ -1,4 +1,4 @@
-# Panduan Menjalankan Proyek DMS Kepser (Dev)
+# Panduan Menjalankan Proyek DMS Kepser (Dev Lokal)
 
 ## Prasyarat
 
@@ -27,7 +27,7 @@ Copy-Item .env.example .env
 Copy-Item .env.migration.example .env.migration
 ```
 
-Edit `.env` — sesuaikan `DATABASE_URL` dan pastikan `DMS_FILE_TOKEN_SECRET` sudah diisi:
+Edit `.env`:
 
 ```env
 DATABASE_URL=postgresql://postgres:kaadk14@localhost:5432/dms_kepser
@@ -37,7 +37,7 @@ APP_URL=https://localhost:3000
 DMS_SESSION_COOKIE_SECURE=false
 ```
 
-Edit `.env.migration` — sesuaikan `DATABASE_URL`, `DMS_FILE_TOKEN_SECRET` (sama dengan `.env`), dan `DMS_DEV_SEED_PASSWORD_HASH`:
+Edit `.env.migration`:
 
 ```env
 DATABASE_URL=postgresql://postgres:kaadk14@localhost:5432/dms_kepser
@@ -59,26 +59,11 @@ Salin hash yang keluar ke `.env.migration` di baris `DMS_DEV_SEED_PASSWORD_HASH=
 
 ### 4. Siapkan database
 
-Pastikan database `dms_kepser` sudah dibuat di PostgreSQL (lewat pgAdmin atau psql).
-
-Karena database fresh, schema harus dibuat manual sebelum migrasi pertama bisa jalan:
+Buat database `dms_kepser` di PostgreSQL lewat pgAdmin, lalu buat schema-nya (hanya sekali untuk database baru):
 
 ```powershell
-node -e "
-import('pg').then(({ default: pg }) => {
-  const client = new pg.Client({ connectionString: 'postgresql://postgres:kaadk14@localhost:5432/dms_kepser' });
-  client.connect().then(async () => {
-    for (const s of ['auth','master','dokumen','arsip','audit','app']) {
-      await client.query('CREATE SCHEMA IF NOT EXISTS ' + s);
-      console.log('schema ' + s + ' OK');
-    }
-    await client.end();
-  });
-})
-"
+node -e "import('pg').then(({ default: pg }) => { const c = new pg.Client({ connectionString: 'postgresql://postgres:kaadk14@localhost:5432/dms_kepser' }); c.connect().then(async () => { for (const s of ['auth','master','dokumen','arsip','audit','app']) { await c.query('CREATE SCHEMA IF NOT EXISTS ' + s); console.log('schema ' + s + ' OK'); } await c.end(); }); })"
 ```
-
-> Langkah ini **hanya perlu satu kali** untuk database baru. Kalau schema sudah ada, perintah ini aman dijalankan ulang (IF NOT EXISTS).
 
 ### 5. Migrasi dan seed
 
@@ -95,7 +80,7 @@ pnpm db:local:seed
 pnpm dev
 ```
 
-Buka `https://localhost:3000` di browser. Klik **Advanced → Proceed** saat browser memperingatkan sertifikat (normal, karena dev server pakai HTTPS self-signed).
+Buka `https://localhost:3000`. Klik **Advanced → Proceed** saat browser memperingatkan sertifikat (normal, self-signed).
 
 **Akun dev:**
 
@@ -142,3 +127,4 @@ pnpm db:local:seed
 - **Migrasi skema baru** ditulis tangan di `drizzle/` (bukan lewat `drizzle-kit push`) dengan pola idempoten (`IF NOT EXISTS`, blok `DO $$`), lalu didaftarkan manual di `drizzle/meta/_journal.json`.
 - **Google Drive** sepenuhnya opsional — tanpa variabel `GOOGLE_OAUTH_CLIENT_ID` dll., fitur Drive nonaktif dan dev tetap berjalan normal.
 - **Jangan** ubah `.env`, `.env.migration`, atau `src/routeTree.gen.ts`.
+- Untuk menjalankan via Docker, lihat `setup-docker.md`.
