@@ -1,0 +1,57 @@
+name: dms-kepser
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kepser-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - dms_pgdata:/var/lib/postgresql/data
+      - ./init-schemas.sql:/docker-entrypoint-initdb.d/init-schemas.sql
+    ports:
+      - "5433:5432"   # expose ke host di port 5433 agar tidak bentrok dengan PostgreSQL host
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  app:
+    build:
+      context: ../../../          # root proyek
+      dockerfile: infra/docker/app/Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL}
+        DMS_FILE_TOKEN_SECRET: ${DMS_FILE_TOKEN_SECRET}
+        APP_URL: ${APP_URL}
+    container_name: kepser-app
+    restart: unless-stopped
+    env_file:
+      - ../../../.env.docker
+    ports:
+      - "3103:3103"
+    volumes:
+      - dms_storage:/data/storage
+      - dms_logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3103/ > /dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  dms_pgdata:
+    name: dms_kepser_pgdata
+  dms_storage:
+    name: dms_kepser_storage
+  dms_logs:
+    name: dms_kepser_logs

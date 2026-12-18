@@ -24,6 +24,7 @@ storage/*
 .env.migration
 .env.postgres
 .env.docker
+.env.migration.docker
 
 # Laporan coverage Vitest
 coverage/

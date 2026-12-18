@@ -30,9 +30,9 @@ Copy-Item .env.migration.example .env.migration
 Edit `.env`:
 
 ```env
-DATABASE_URL=postgresql://postgres:kaadk14@localhost:5432/dms_kepser
+DATABASE_URL=postgresql://username_kamu:password_kamu@localhost:5432/nama_database_kamu
 DMS_LOCAL_STORAGE_ROOT=storage
-DMS_FILE_TOKEN_SECRET=cjurZX42j2fAWa8tSlr12-9lad0WIdREAvQnFS8LsbFFHTQQldLHj-q467ishrvu
+DMS_FILE_TOKEN_SECRET=<string acak panjang, generate dengan perintah di bawah>
 APP_URL=https://localhost:3000
 DMS_SESSION_COOKIE_SECURE=false
 ```
@@ -40,13 +40,19 @@ DMS_SESSION_COOKIE_SECURE=false
 Edit `.env.migration`:
 
 ```env
-DATABASE_URL=postgresql://postgres:kaadk14@localhost:5432/dms_kepser
+DATABASE_URL=postgresql://username_kamu:password_kamu@localhost:5432/nama_database_kamu
 DMS_DEV_SEED_PASSWORD_HASH=<hash dari langkah 3>
-DMS_FILE_TOKEN_SECRET=cjurZX42j2fAWa8tSlr12-9lad0WIdREAvQnFS8LsbFFHTQQldLHj-q467ishrvu
+DMS_FILE_TOKEN_SECRET=<sama dengan .env>
 DMS_LOCAL_STORAGE_ROOT=./storage
 APP_URL=https://localhost:3000
 HOST=0.0.0.0
 PORT=3000
+```
+
+Generate `DMS_FILE_TOKEN_SECRET`:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 ### 3. Buat hash kata sandi untuk akun dev
@@ -59,10 +65,10 @@ Salin hash yang keluar ke `.env.migration` di baris `DMS_DEV_SEED_PASSWORD_HASH=
 
 ### 4. Siapkan database
 
-Buat database `dms_kepser` di PostgreSQL lewat pgAdmin, lalu buat schema-nya (hanya sekali untuk database baru):
+Buat database di PostgreSQL lewat pgAdmin, lalu buat schema-nya (hanya sekali untuk database baru):
 
 ```powershell
-node -e "import('pg').then(({ default: pg }) => { const c = new pg.Client({ connectionString: 'postgresql://postgres:kaadk14@localhost:5432/dms_kepser' }); c.connect().then(async () => { for (const s of ['auth','master','dokumen','arsip','audit','app']) { await c.query('CREATE SCHEMA IF NOT EXISTS ' + s); console.log('schema ' + s + ' OK'); } await c.end(); }); })"
+node -e "import('pg').then(({ default: pg }) => { const c = new pg.Client({ connectionString: 'postgresql://username_kamu:password_kamu@localhost:5432/nama_database_kamu' }); c.connect().then(async () => { for (const s of ['auth','master','dokumen','arsip','audit','app']) { await c.query('CREATE SCHEMA IF NOT EXISTS ' + s); console.log('schema ' + s + ' OK'); } await c.end(); }); })"
 ```
 
 ### 5. Migrasi dan seed
@@ -82,12 +88,14 @@ pnpm dev
 
 Buka `https://localhost:3000`. Klik **Advanced → Proceed** saat browser memperingatkan sertifikat (normal, self-signed).
 
-**Akun dev:**
+**Akun dev (username dan password sesuai seed):**
 
-| Username | Password | Role |
-|---|---|---|
-| `dev.admin` | `@bps3101_!!!` | ADMIN |
-| `dev.multirole` | `@bps3101_!!!` | Pegawai, PPK, PPSPM, Kasubag, PJ Kinerja |
+| Username | Role |
+|---|---|
+| `dev.admin` | ADMIN |
+| `dev.multirole` | Pegawai, PPK, PPSPM, Kasubag, PJ Kinerja |
+
+Password kedua akun adalah kata sandi yang kamu buat di langkah A.3.
 
 ---
 
